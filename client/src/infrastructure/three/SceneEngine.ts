@@ -14,6 +14,8 @@ import { caseShots, journeyShots } from './shots';
 import { createShowcase, screenFrame } from './showcase';
 import { createProduct, productShot } from './product';
 import { createSignal } from './signal';
+import { createArrival, revealShot } from './arrival';
+import { createTouchpoints } from './touchpoints';
 import { createSky } from './sky';
 import { createStations } from './stations';
 import { createWater } from './water';
@@ -45,6 +47,8 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   const stations = createStations();
   const showcase = createShowcase(projects, focus?.project);
   const signal = createSignal();
+  const arrivalFx = focus ? undefined : createArrival(projects.length);
+  const touchpoints = focus ? undefined : createTouchpoints();
   const core = createCore();
   const showpiece = product && !focus ? createProduct() : undefined;
   const spire = tower.group.getObjectByName('spire')!;
@@ -64,6 +68,8 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   rim.position.set(60, 50, 40);
   scene.add(sky.mesh, water.mesh, landscape.group, tower.group, stations.group, showcase.group, signal.group);
   if (showpiece) scene.add(showpiece.group);
+  if (arrivalFx) scene.add(arrivalFx.group);
+  if (touchpoints) scene.add(touchpoints.group);
   scene.add(core.portal, core.tunnel, ambient, sunlight, rim);
   // Los metales reflejan el mismo cielo que se ve.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -114,6 +120,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
 
   let shots = buildShots(1);
   let spotlight = productShot(1);
+  let panorama = revealShot(1, projects.length);
   // El viaje de la portada tiene una etapa más que encuadres: el interior del núcleo.
   const lastStage = focus ? focus.stops - 1 : shots.length + (showpiece ? 1 : 0);
   let width = 1;
@@ -122,8 +129,8 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   let stage = 0;
   let yaw = 0;
   let targetYaw = 0;
-  let listener: ((anchors: readonly ScreenAnchor[]) => void) | undefined;
-  const anchors: ScreenAnchor[] = LAYER_HEIGHTS.map(() => ({ x: 0, y: 0, focus: 0 }));
+  let listener: ((targets: readonly ScreenAnchor[]) => void) | undefined;
+  const targets: ScreenAnchor[] = [0, 1, 2].map(() => ({ x: 0, y: 0, focus: 0 }));
   const pointer = new THREE.Vector2();
   const look = new THREE.Vector2();
   const position = new THREE.Vector3();
@@ -150,6 +157,8 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     camera.updateProjectionMatrix();
     shots = buildShots(camera.aspect);
     spotlight = productShot(camera.aspect);
+    panorama = revealShot(camera.aspect, projects.length);
+    touchpoints?.setPortrait(camera.aspect < 0.9);
   };
 
   /** Si el equipo no alcanza ~40 cuadros por segundo, baja la resolución. */
@@ -207,12 +216,13 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     position.addScaledVector(front, (1 - arrival) * 45);
     position.addScaledVector(side, look.x * 1.4);
     position.y -= look.y * 0.9;
-    // Salida del núcleo: la cámara emerge a ras del agua frente al primer proyecto.
+    // Salida del núcleo: panorámica de todos los proyectos y descenso hasta el primero.
+    const exit = surfaced ? (emerge - CORE_EXIT) / (1 - CORE_EXIT) : 0;
     if (surfaced && travel < lastLayer + 2) {
-      const rise = smooth((emerge - CORE_EXIT) / (1 - CORE_EXIT));
-      position.addScaledVector(screenFrame(0).out, (1 - rise) * 16);
-      position.y = THREE.MathUtils.lerp(0.9, position.y, rise);
-      target.y = THREE.MathUtils.lerp(2, target.y, rise);
+      const settle = smooth(THREE.MathUtils.clamp((exit - 0.5) / 0.5, 0, 1));
+      entry.copy(panorama.position).multiplyScalar(1.12 - exit * 0.24).addScaledVector(side, look.x * 2);
+      position.lerpVectors(entry, position, settle);
+      target.lerpVectors(panorama.target, target, settle);
     }
     if (showing > 0) {
       entry.copy(spotlight.position);
@@ -266,18 +276,27 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     stations.update(elapsed, motion);
     showcase.update(elapsed, motion);
     signal.update(elapsed, motion);
+    // El efecto se apaga durante el descenso para no velar el proyecto.
+    arrivalFx?.update(elapsed, exit, travel < lastLayer + 2 ? 1 - smooth(THREE.MathUtils.clamp((exit - 0.5) / 0.28, 0, 1)) : 0);
     showpiece?.update(elapsed, showing);
+    // Los proyectos se hunden para no confundirse con la torre del producto.
+    showcase.group.position.y = -showing * 14;
+    // La capa que mira la cámara, con sus objetivos.
+    const current = Math.round(travel) - 1;
+    const playing = intro >= 1 && !inside && !surfaced && current >= 0 && current < lastLayer;
+    touchpoints?.update(elapsed, playing ? current : -1);
     composer.render(delta);
 
-    if (listener) {
-      LAYER_HEIGHTS.forEach((y, i) => {
-        projected.set(1.6, y + 4, 1.5).project(camera);
-        const anchor = anchors[i]!;
-        anchor.x = (projected.x * 0.5 + 0.5) * width;
-        anchor.y = (0.5 - projected.y * 0.5) * height;
-        anchor.focus = focus || intro < 1 || inside ? 0 : Math.max(1 - Math.abs(travel - (i + 1)) * 2.5, 0) * (1 - showing);
+    if (listener && touchpoints) {
+      const facing = playing ? Math.max(1 - Math.abs(travel - current - 1) * 2.5, 0) * (1 - showing) : 0;
+      targets.forEach((point, i) => {
+        point.focus = facing;
+        if (!facing) return;
+        touchpoints.spot(current, i, projected).project(camera);
+        point.x = (projected.x * 0.5 + 0.5) * width;
+        point.y = (0.5 - projected.y * 0.5) * height;
       });
-      listener(anchors);
+      listener(targets);
     }
   };
 
@@ -316,7 +335,11 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
       const hit = raycaster.ray.intersectPlane(surfacePlane, new THREE.Vector3());
       if (hit) water.ripple(hit.x, hit.z, elapsed);
     },
-    onAnchors: (next) => void (listener = next),
+    onTargets: (next) => void (listener = next),
+    hit: (layer, index, completes) => {
+      touchpoints?.hit(layer, index, completes);
+      signal.send();
+    },
     setRunning,
     dispose() {
       disposed = true;

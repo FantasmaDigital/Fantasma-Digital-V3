@@ -3,6 +3,7 @@
  * llegar. El teléfono interactivo es HTML y queda a su derecha.
  */
 import * as THREE from 'three';
+import { ZENITH_MARK } from '../../domain/zenithMark';
 import { around, cable, canvasTexture, glow, mesh, metal, ring } from './kit';
 import { PALETTE, PLATFORM_RADIUS } from './palette';
 import { createPlatform } from './platform';
@@ -21,14 +22,14 @@ const LEVELS = [
 const TOP = 26;
 const SUNK = 34;
 
-/** En pantallas anchas la torre queda entre el texto y el teléfono. */
+/** En pantallas anchas la torre queda entre el texto y el teléfono; en verticales, arriba del texto. */
 export const productShot = (aspect: number) => {
   const portrait = aspect < 0.9;
   const aside = portrait ? 0 : -1.2;
   const centre = BASE.clone().addScaledVector(RIGHT, aside);
   return {
-    position: centre.clone().addScaledVector(FACING, portrait ? 62 : 37).setY(14),
-    target: centre.clone().setY(portrait ? 14 : 12.6),
+    position: centre.clone().addScaledVector(FACING, portrait ? 82 : 41).setY(14),
+    target: centre.clone().setY(portrait ? 1 : 13.2),
   };
 };
 
@@ -49,6 +50,15 @@ const bubble = (tail: number, fill: string, ink: string) =>
       context.arc(x, 74, 15, 0, Math.PI * 2);
       context.fill();
     }
+  });
+
+const logo = () =>
+  canvasTexture(256, 256, (context) => {
+    context.scale(256 / 120, 256 / 120);
+    context.fillStyle = '#fab61e';
+    context.fill(new Path2D(ZENITH_MARK.bubble));
+    context.fillStyle = '#040406';
+    context.fill(new Path2D(ZENITH_MARK.letter));
   });
 
 /** Fuste de celosía: cuatro columnas con travesaños y diagonales. */
@@ -104,7 +114,10 @@ export function createProduct() {
   const deck = LEVELS[2].height;
   tower.add(mesh(new THREE.CylinderGeometry(0.08, 0.45, TOP - deck, 12), metal(), [0, (TOP + deck) / 2, 0]));
   tower.add(around(8, 1.6, deck + 0.3, new THREE.BoxGeometry(0.3, 0.55, 0.4), metal(0x3a3b3f)));
-  tower.add(mesh(new THREE.SphereGeometry(0.32, 20, 14), glow(PALETTE.amber, 4.5), [0, TOP, 0]));
+  const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: logo(), fog: false, transparent: true }));
+  beacon.position.y = TOP;
+  beacon.scale.setScalar(4.2);
+  tower.add(beacon);
   const waves = Array.from({ length: 3 }, () => {
     const wave = ring(1, 0.02, glow(PALETTE.amber, 2.2, 1), TOP);
     tower.add(wave);

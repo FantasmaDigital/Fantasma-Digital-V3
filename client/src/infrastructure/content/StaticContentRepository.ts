@@ -35,6 +35,8 @@ const product: Product = {
   demos: [
     {
       sector: 'Salón y spa',
+      business: 'Tu salón',
+      outcome: { title: 'Cita agendada', detail: 'Mañana, 2:00 p. m. · uñas' },
       exchanges: [
         {
           ask: 'Hola, ¿tienen espacio mañana para uñas?',
@@ -50,6 +52,8 @@ const product: Product = {
     },
     {
       sector: 'Restaurante',
+      business: 'Tu restaurante',
+      outcome: { title: 'Pedido en cocina', detail: '2 revueltas + horchata · $3.25' },
       exchanges: [
         {
           ask: 'Quiero 2 pupusas revueltas y una horchata',
@@ -65,6 +69,8 @@ const product: Product = {
     },
     {
       sector: 'Clínica',
+      business: 'Tu clínica',
+      outcome: { title: 'Consulta agendada', detail: 'Jueves, 10:30 a. m. · Carlos Pérez' },
       exchanges: [
         {
           ask: 'Buenas, ¿cuánto cuesta la consulta general?',
@@ -80,6 +86,8 @@ const product: Product = {
     },
     {
       sector: 'Tienda',
+      business: 'Tu tienda',
+      outcome: { title: 'Venta en seguimiento', detail: 'Tenis talla 8 · $45 + envío $3.50' },
       exchanges: [
         {
           ask: '¿Tienen estos tenis en talla 8? (foto)',
@@ -105,6 +113,11 @@ const layers: SystemLayer[] = [
     description:
       'Lo que tus clientes ven y tocan: rápido, claro y con tu marca. Si notan la arquitectura, la arquitectura falló.',
     serviceSlugs: ['full-stack-development', 'ecommerce-solutions', 'mobile-development', 'visual-identity-systems'],
+    touchpoints: [
+      { label: 'Comprar', result: 'Carrito abierto' },
+      { label: 'Reservar', result: 'Fecha apartada' },
+      { label: 'Pagar', result: 'Pago iniciado' },
+    ],
   },
   {
     id: 'inteligencia',
@@ -114,6 +127,11 @@ const layers: SystemLayer[] = [
     description:
       'Agentes de IA y automatización de marketing que trabajan las 24 horas, basándose en datos reales de tu negocio.',
     serviceSlugs: ['ai-automation', 'algorithmic-marketing-growth', 'api-ecosystems'],
+    touchpoints: [
+      { label: '«¿Hay talla 8?»', result: 'Ventas: revisa inventario' },
+      { label: '«Quiero una cita»', result: 'Agenda: ofrece horario' },
+      { label: '«No llegó mi pedido»', result: 'Soporte: avisa al equipo' },
+    ],
   },
   {
     id: 'datos',
@@ -123,6 +141,11 @@ const layers: SystemLayer[] = [
     description:
       'Una sola fuente de verdad: bases de datos ordenadas, integraciones sin tareas manuales y sistemas antiguos puestos al día.',
     serviceSlugs: ['database-architecture', 'api-ecosystems', 'elite-refactoring'],
+    touchpoints: [
+      { label: 'Pagos', result: 'Cobro registrado' },
+      { label: 'Inventario', result: 'Existencias al día' },
+      { label: 'CRM', result: 'Cliente actualizado' },
+    ],
   },
   {
     id: 'infraestructura',
@@ -131,6 +154,11 @@ const layers: SystemLayer[] = [
     scene: 'Todo sigue en línea, vigilado y bajo tu control.',
     description: 'Nube o servidores propios, con auditoría de seguridad antes de que alguien más encuentre la puerta.',
     serviceSlugs: ['cloud-devops', 'on-premise-infrastructure', 'technical-audit'],
+    touchpoints: [
+      { label: 'Fuerza bruta', result: 'Bloqueado: límite de intentos' },
+      { label: 'Correo trampa', result: 'Bloqueado: verificación en 2 pasos' },
+      { label: 'Inyección SQL', result: 'Bloqueado: consultas seguras' },
+    ],
   },
 ];
 

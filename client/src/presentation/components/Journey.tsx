@@ -1,11 +1,14 @@
 /** La portada inmersiva: mundo 3D fijo y secciones que mueven la cámara al hacer scroll. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { catalog } from '../../app/container';
-import { CORE_EXIT } from '../../application/scene';
+import { CORE_EXIT, type ImmersiveScene } from '../../application/scene';
+import { allTouched, touch, untouched } from '../../domain/touchpoints';
 import { useImmersiveScene } from '../hooks/useImmersiveScene';
 import { sceneProjects } from './sceneContent';
+import { Hotspots } from './Hotspots';
 import { ProductPhone } from './ProductPhone';
+import { ZenithMark } from './ZenithMark';
 import { Loader, Rail } from './SceneChrome';
 
 /** 1 en `centre`, 0 a partir de `width` de distancia. */
@@ -19,6 +22,10 @@ export function Journey() {
   const product = catalog.product();
   const navigate = useNavigate();
   const [demo, setDemo] = useState(0);
+  /** En móvil la demostración se abre sobre la torre; en escritorio siempre está a la vista. */
+  const [trying, setTrying] = useState(false);
+  const [touched, setTouched] = useState(() => untouched(layers.length));
+  const world = useRef<ImmersiveScene>(null);
 
   const { root, canvas, status, active, goTo } = useImmersiveScene({
     options: () => ({
@@ -27,16 +34,22 @@ export function Journey() {
       product: true,
     }),
     onReady: (scene, container) => {
-      const tags = [...container.querySelectorAll<HTMLElement>('.tag')];
-      scene.onAnchors((anchors) =>
-        anchors.forEach(({ x, y, focus }, i) => {
-          const tag = tags[i]!;
-          tag.style.opacity = String(focus);
-          // La etiqueta mide hasta ~300 px: que no se salga por la derecha.
-          tag.style.transform = `translate3d(${Math.min(x, window.innerWidth - 320)}px, ${y}px, 0)`;
-          tag.classList.toggle('is-active', focus > 0.6);
-        }),
-      );
+      world.current = scene;
+      scene.onTargets((points) => {
+        const wide = window.innerWidth > 860;
+        // Que no tapen el texto: a la derecha en escritorio, arriba en móvil.
+        const left = wide ? Math.min(window.innerWidth * 0.56, 760) : 72;
+        const bottom = window.innerHeight * (wide ? 0.72 : 0.42);
+        container.querySelectorAll<HTMLElement>('[data-hotspot]').forEach((button, i) => {
+          const { x, y, focus } = points[i]!;
+          const half = button.offsetWidth / 2 + 8;
+          const px = Math.min(Math.max(x, left, half), window.innerWidth - Math.max(half, wide ? 60 : 8));
+          const py = Math.min(Math.max(y, 100), bottom);
+          button.style.opacity = String(focus);
+          button.style.visibility = focus > 0.3 ? 'visible' : 'hidden';
+          button.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+        });
+      });
     },
     onStage: (stage, container) => {
       const fromCore = stage - catalog.layers().length;
@@ -45,6 +58,11 @@ export function Journey() {
       container.style.setProperty('--flash', pulse(fromCore, 0.43, 0.16));
       container.style.setProperty('--inside', pulse(fromCore, 0.8, 0.35));
       container.style.setProperty('--exit', pulse(fromCore, 1 + CORE_EXIT, 0.22));
+      // Rótulo de capítulo mientras se ven todos los proyectos desde arriba.
+      const exit = (fromCore - 1 - CORE_EXIT) / (1 - CORE_EXIT);
+      const reveal = Math.min((exit - 0.06) / 0.14, (0.72 - exit) / 0.14, 1);
+      container.style.setProperty('--reveal', String(Math.max(reveal, 0)));
+      container.toggleAttribute('data-revealing', exit > 0 && exit < 0.7);
     },
     onTap: (scene) => {
       const picked = scene.projectAt();
@@ -53,6 +71,13 @@ export function Journey() {
     },
   });
 
+  const explore = (layer: number, point: number) => {
+    const next = touch(touched, layer, point);
+    if (next === touched) return;
+    setTouched(next);
+    world.current?.hit(layer, point, allTouched(next, layer, layers[layer]!.touchpoints.length));
+  };
+
   return (
     <div className="journey" ref={root} data-status={status}>
       <div className="journey__stage" aria-hidden="true">
@@ -60,16 +85,15 @@ export function Journey() {
         <div className="journey__shade" />
         <div className="journey__flash" />
         <div className="journey__exit" />
+        <div className="journey__reveal">
+          <p className="eyebrow">Del núcleo al mundo real</p>
+          <p className="journey__chapter">Proyectos</p>
+          <p className="journey__names">{projects.map((project) => project.title).join(' · ')}</p>
+        </div>
         <div className="journey__inside">
           <p className="eyebrow">Dentro del núcleo</p>
           <p>Lo que no ves es lo que sostiene todo</p>
         </div>
-        {layers.map((layer, index) => (
-          <div key={layer.id} className={`tag layer--${index + 1}`}>
-            <span className="tag__title">{layer.title}</span>
-            <span className="tag__signal">{layer.signal}</span>
-          </div>
-        ))}
         <Loader status={status} />
       </div>
 
@@ -152,7 +176,7 @@ export function Journey() {
         ))}
 
         <section
-          className={`layer product${active === layers.length + 2 + projects.length ? ' is-current' : ''}`}
+          className={`layer product${active === layers.length + 2 + projects.length ? ' is-current' : ''}${trying ? ' is-trying' : ''}`}
           data-stage
           aria-labelledby="titulo-producto"
         >
@@ -160,28 +184,36 @@ export function Journey() {
           <div className="product__stage">
             <div className="layer__panel">
               <p className="eyebrow">Nuestro producto</p>
-              <h2 id="titulo-producto">{product.name}</h2>
+              <h2 id="titulo-producto">
+                <ZenithMark className="product__mark" />
+                {product.name}
+              </h2>
               <p className="layer__scene">{product.tagline}</p>
-              <div className="product__sectors" role="group" aria-label="Probar un ejemplo por rubro">
-                {product.demos.map((example, index) => (
-                  <button key={example.sector} type="button" aria-pressed={demo === index} onClick={() => setDemo(index)}>
-                    {example.sector}
-                  </button>
-                ))}
-              </div>
               <ul className="product__highlights">
                 {product.highlights.map((highlight) => (
                   <li key={highlight}>{highlight}</li>
                 ))}
               </ul>
-              <a className="button button--solid" href={product.url} target="_blank" rel="noopener">
-                Conocer {product.name} ↗
-              </a>
+              <div className="product__actions">
+                <button className="button button--solid product__try" type="button" onClick={() => setTrying(true)}>
+                  Probar la demo
+                </button>
+                <a className="button product__more" href={product.url} target="_blank" rel="noopener">
+                  Conocer {product.name} ↗
+                </a>
+              </div>
             </div>
-            <ProductPhone key={demo} product={product} demo={product.demos[demo]!} />
+            <button className="product__back" type="button" onClick={() => setTrying(false)}>
+              ← Volver a la torre
+            </button>
+            <ProductPhone key={demo} product={product} selected={demo} onSelect={setDemo} />
           </div>
         </section>
       </div>
+
+      {status === 'ready' && (
+        <Hotspots layers={layers} current={active - 1} touched={touched} onTouch={explore} />
+      )}
 
       <Rail
         labels={[

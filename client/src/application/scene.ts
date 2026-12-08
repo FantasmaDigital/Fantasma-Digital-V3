@@ -5,7 +5,7 @@ import type { ProjectDisplay } from '../domain/models';
 export interface ScreenAnchor {
   x: number;
   y: number;
-  /** 0 = oculto, 1 = la cámara está frente a esa capa. */
+  /** 0 = oculto, 1 = la cámara está frente a él. */
   focus: number;
 }
 
@@ -24,8 +24,10 @@ export interface ImmersiveScene {
   projectAt(): number | null;
   /** Lanza una señal que recorre la torre y una onda en el agua. */
   ping(): void;
-  /** Avisa en cada cuadro dónde queda cada capa, para colocar etiquetas HTML. */
-  onAnchors(listener: (anchors: readonly ScreenAnchor[]) => void): void;
+  /** Avisa en cada cuadro dónde quedan los objetivos de la capa actual, para sus botones HTML. */
+  onTargets(listener: (targets: readonly ScreenAnchor[]) => void): void;
+  /** Efecto de tocar un objetivo; `completes` deja la capa marcada como activada. */
+  hit(layer: number, target: number, completes: boolean): void;
   setRunning(running: boolean): void;
   dispose(): void;
 }

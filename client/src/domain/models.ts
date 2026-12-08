@@ -61,6 +61,10 @@ export interface Product {
 
 export interface ProductDemo {
   sector: string;
+  /** Nombre del contacto en el chat: «Tu salón». */
+  business: string;
+  /** Lo que queda registrado en el panel al terminar la conversación. */
+  outcome: { title: string; detail: string };
   exchanges: readonly {
     /** Lo que escribe el cliente. */
     ask: string;
@@ -84,6 +88,8 @@ export interface SystemLayer {
   /** Mensaje que muestra la etiqueta flotante sobre la capa. */
   signal: string;
   serviceSlugs: readonly string[];
+  /** Detalles que se pueden tocar en la escena, si se quiere: cada uno enseña qué hace la capa. */
+  touchpoints: readonly { label: string; result: string }[];
 }
 
 export interface Principle {
