@@ -70,9 +70,11 @@ export function Journey() {
 
       <div className="journey__content">
         <section className="hero" data-stage>
-          <h1 className="visually-hidden">{company.name}</h1>
           <div className="hero__copy">
-            <p className="hero__tagline">{company.tagline}</p>
+            <h1 className="hero__heading">
+              <span className="eyebrow">Desarrollo de software en El Salvador</span>
+              <span className="hero__tagline">{company.tagline}</span>
+            </h1>
             <p>{company.pitch}</p>
             <div className="hero__actions">
               <Link className="button button--solid" to="/intake">
@@ -89,8 +91,6 @@ export function Journey() {
             Arrastra: orbitar
             <br />
             Toca el agua: enviar una señal
-            <br />
-            Sonido: arriba a la derecha
           </p>
         </section>
 

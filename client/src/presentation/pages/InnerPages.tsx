@@ -9,18 +9,16 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 interface PageProps {
   path: string;
-  metaTitle: string;
-  metaDescription: string;
   eyebrow: string;
   title: string;
   lead: string;
   children?: ReactNode;
 }
 
-function Page({ path, metaTitle, metaDescription, eyebrow, title, lead, children }: PageProps) {
+function Page({ path, eyebrow, title, lead, children }: PageProps) {
   const scope = useRef<HTMLDivElement>(null);
   useParallax(scope, path);
-  useDocumentMeta(metaTitle, metaDescription, path);
+  useDocumentMeta(path);
 
   return (
     <div ref={scope} className="page" key={path}>
@@ -41,8 +39,6 @@ export function SolutionsPage() {
   return (
     <Page
       path="/solutions"
-      metaTitle="Soluciones"
-      metaDescription="Desarrollo web, inteligencia artificial, datos, nube y ciberseguridad hechos a la medida."
       eyebrow="Lo que construimos"
       title="Cada solución, hecha para ti"
       lead="No vendemos paquetes genéricos. Analizamos tu negocio y construimos exactamente lo que necesitas para crecer, diferenciarte y no depender de nadie más."
@@ -61,8 +57,6 @@ export function ServicePage() {
   return (
     <Page
       path={`/solutions/${service.slug}`}
-      metaTitle={service.title}
-      metaDescription={service.description}
       eyebrow={service.headline}
       title={service.title}
       lead={service.description}
@@ -115,8 +109,6 @@ export function PhilosophyPage() {
   return (
     <Page
       path="/philosophy"
-      metaTitle="Filosofía Ghost Code"
-      metaDescription="Construimos software que potencia tu negocio de forma invisible y sin fricciones."
       eyebrow="Filosofía ingeniero-artista"
       title="Arquitectura robusta. Poder invisible."
       lead="El software debe ser una herramienta invisible que potencie tu negocio, no un obstáculo técnico. Construimos sistemas donde la limpieza del código se traduce en velocidad para tus usuarios."
@@ -137,8 +129,6 @@ export function IntakePage() {
   return (
     <Page
       path="/intake"
-      metaTitle="Iniciar proyecto"
-      metaDescription="Cuéntanos tu proyecto. Respondemos en menos de 24 horas hábiles."
       eyebrow="Consulta inicial sin costo"
       title="Comencemos algo grande"
       lead="Cuéntanos qué tienes en mente. Respondemos en menos de 24 horas hábiles."
@@ -154,8 +144,6 @@ export function NotFoundPage() {
   return (
     <Page
       path="/404"
-      metaTitle="Página no encontrada"
-      metaDescription="La página que buscas no existe."
       eyebrow="Error 404"
       title="Aquí no hay nadie"
       lead="Ni siquiera un fantasma. La página que buscas no existe o cambió de lugar."

@@ -65,7 +65,7 @@ Todo está en `client/src/infrastructure/content/`:
 | `services.json` | los 12 servicios |
 | `projects.json` | los proyectos |
 
-Si agregas un servicio o proyecto, añade su URL en `client/public/sitemap.xml`.
+El SEO sale de `client/src/application/seo.ts`: al compilar se genera un HTML por ruta, la página 404 y el `sitemap.xml`, así que un servicio o proyecto nuevo queda incluido solo.
 
 ## Modelos 3D
 

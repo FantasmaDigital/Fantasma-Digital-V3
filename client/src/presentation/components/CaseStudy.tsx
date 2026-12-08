@@ -90,7 +90,7 @@ export function CaseStudy({ project }: { project: Project }) {
   const stops = stopsOf(project, projects[(index + 1) % projects.length]!);
   const labels = [project.title, ...stops.map((stop) => stop.label)];
 
-  useDocumentMeta(project.title, project.summary, `/dossier/${project.slug}`);
+  useDocumentMeta(`/dossier/${project.slug}`);
   const { root, canvas, status, active, goTo } = useImmersiveScene({
     options: () => ({
       layerLabels: catalog.layers().map((layer) => layer.title),

@@ -8,10 +8,9 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function HomePage() {
   const scope = useRef<HTMLDivElement>(null);
-  const company = catalog.company();
   const partners = catalog.partners();
   useParallax(scope);
-  useDocumentMeta('Ingeniería de software', company.pitch, '/');
+  useDocumentMeta('/');
 
   return (
     <div ref={scope}>

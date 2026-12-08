@@ -48,7 +48,7 @@ export function createSky(): Sky {
 
         float sun = max(dot(direction, sunDirection), 0.0);
         float day = 1.0 - night;
-        color += vec3(1.0, 0.60, 0.22) * (pow(sun, 12.0) * 0.16 + pow(sun, 140.0) * 0.30) * day;
+        color += vec3(1.0, 0.60, 0.22) * (pow(sun, 12.0) * 0.12 + pow(sun, 140.0) * 0.17) * day;
 
         // Nubes alargadas que derivan lentamente.
         vec2 plane = direction.xz / (direction.y + 0.12);
@@ -58,14 +58,14 @@ export function createSky(): Sky {
         color = mix(color, mix(lit, vec3(0.05, 0.05, 0.10), night), cloud * 0.75);
 
         float disc = smoothstep(0.99930, 0.99958, sun) * day;
-        color = mix(color, vec3(1.0, 0.90, 0.68), disc);
+        color = mix(color, vec3(1.0, 0.86, 0.60), disc * 0.85);
 
         vec2 cell = floor(direction.xy * 380.0 + direction.z * 91.0);
         float star = step(0.9972, hash(cell)) * (0.6 + 0.4 * sin(time * 2.0 + hash(cell.yx) * 40.0));
         color += star * smoothstep(0.12, 0.4, h) * (0.25 + night * 0.9) * (1.0 - cloud);
 
         // Los colores están pensados en sRGB; el compositor trabaja en lineal.
-        color = pow(max(color, 0.0), vec3(2.2)) * (1.0 + disc * 0.9);
+        color = pow(max(color, 0.0), vec3(2.2)) * (1.0 + disc * 0.25);
         gl_FragColor = vec4(color, 1.0);
       }`,
   });

@@ -1,6 +1,6 @@
 /** Conecta una página con el mundo 3D: carga, scroll, puntero y limpieza. */
 import { useEffect, useRef, useState } from 'react';
-import { ambientSound, loadScene } from '../../app/container';
+import { loadScene } from '../../app/container';
 import type { ImmersiveScene, SceneOptions } from '../../application/scene';
 import { prefersReducedMotion, scrollToTarget } from './motion';
 import { stageFromScroll } from './stageFromScroll';
@@ -15,7 +15,7 @@ interface Handlers {
   onTap?: (scene: ImmersiveScene) => boolean;
 }
 
-const INTERACTIVE = 'a, button, input, textarea, select, label';
+const INTERACTIVE = 'a, button, input, textarea, select, label, nav';
 
 /** Scroll dentro de la sección en el que la cámara llega a su sitio. */
 const restingPoint = (section: HTMLElement) => {
@@ -46,7 +46,6 @@ export function useImmersiveScene(handlers: Handlers) {
     let visible = true;
     let dragging: number | null = null;
     let travelled = 0;
-    let current = 0;
 
     const updateStage = () => {
       const sections = [...container.querySelectorAll<HTMLElement>('[data-stage]')];
@@ -54,8 +53,6 @@ export function useImmersiveScene(handlers: Handlers) {
       const stage = stageFromScroll(window.scrollY - container.offsetTop, anchors);
       scene?.setStage(stage);
       const rounded = Math.round(stage);
-      if (rounded !== current) ambientSound.chime(rounded);
-      current = rounded;
       setActive(rounded);
       latest.current.onStage?.(stage, container);
     };
@@ -77,7 +74,6 @@ export function useImmersiveScene(handlers: Handlers) {
     const onPointerUp = () => {
       if (dragging !== null && travelled < 6 && scene && !latest.current.onTap?.(scene)) {
         scene.ping();
-        ambientSound.chime(current + 2);
       }
       dragging = null;
     };

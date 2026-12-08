@@ -1,6 +1,7 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { LEGACY_ROUTES } from '../application/seo';
 import { Effects } from '../presentation/components/Effects';
 import { Footer, Header, WhatsAppButton } from '../presentation/components/Chrome';
 import { scrollToTarget, useSmoothScroll } from '../presentation/hooks/motion';
@@ -13,16 +14,6 @@ import {
   ServicePage,
   SolutionsPage,
 } from '../presentation/pages/InnerPages';
-
-/** Rutas de la V2 que ya no existen como página propia. */
-const LEGACY_ROUTES: Record<string, string> = {
-  '/landing': '/',
-  '/ecosystem': '/solutions',
-  '/stack': '/solutions',
-  '/deployed': '/',
-  '/eng/dossier': '/',
-  '/eng/hud': '/',
-};
 
 /** Al navegar: arriba de la página, o hasta el ancla indicada. */
 function ScrollManager() {

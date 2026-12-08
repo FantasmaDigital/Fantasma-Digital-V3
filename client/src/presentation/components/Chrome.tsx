@@ -1,7 +1,8 @@
 /** Elementos comunes a todas las páginas: cabecera, pie y botón de WhatsApp. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ambientSound, catalog } from '../../app/container';
+import { catalog } from '../../app/container';
+import { lockScroll } from '../hooks/motion';
 
 const NAVIGATION = [
   { to: '/solutions', label: 'Soluciones' },
@@ -10,30 +11,31 @@ const NAVIGATION = [
   { to: '/intake', label: 'Contacto' },
 ];
 
-function SoundToggle() {
-  const [on, setOn] = useState(ambientSound.isOn);
-  return (
-    <button className="sound" type="button" aria-pressed={on} onClick={() => void ambientSound.toggle().then(setOn)}>
-      <span className="sound__bars" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      Sonido: {on ? 'sí' : 'no'}
-    </button>
-  );
-}
-
 export function Header() {
   const [openAt, setOpenAt] = useState<string | null>(null);
   const location = useLocation();
   const here = location.pathname + location.hash;
   const open = openAt === here;
-  const { name } = catalog.company();
+  const { name, city, socials } = catalog.company();
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpenAt(null);
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close();
+    const desktop = window.matchMedia('(min-width: 861px)');
+    lockScroll(true);
+    window.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', close);
+    return () => {
+      lockScroll(false);
+      window.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', close);
+    };
+  }, [open]);
 
   return (
     <header className="header">
-      <Link className="header__brand" to="/">
+      <Link className="header__brand" to="/" onClick={() => setOpenAt(null)}>
         <img src="/brand/logo.png" alt="" width="30" height="28" />
         <span>{name}</span>
       </Link>
@@ -44,7 +46,9 @@ export function Header() {
         aria-controls="menu"
         onClick={() => setOpenAt(open ? null : here)}
       >
-        {open ? 'Cerrar' : 'Menú'}
+        <span className="visually-hidden">{open ? 'Cerrar menú' : 'Abrir menú'}</span>
+        <i aria-hidden="true" />
+        <i aria-hidden="true" />
       </button>
       <nav id="menu" className={open ? 'header__nav is-open' : 'header__nav'} aria-label="Principal">
         {NAVIGATION.map((item) =>
@@ -58,7 +62,24 @@ export function Header() {
             </NavLink>
           ),
         )}
-        <SoundToggle />
+        <div className="menu__extra">
+          <Link className="button button--solid" to="/intake" onClick={() => setOpenAt(null)}>
+            Iniciar proyecto
+          </Link>
+          <a className="button" href={catalog.whatsappUrl()} target="_blank" rel="noreferrer">
+            Escribir por WhatsApp
+          </a>
+          <ul>
+            {socials.map((social) => (
+              <li key={social.label}>
+                <a href={social.href} target="_blank" rel="noreferrer">
+                  {social.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p>{city}</p>
+        </div>
       </nav>
     </header>
   );

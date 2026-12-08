@@ -16,8 +16,17 @@ export function scrollToTarget(target: number | HTMLElement, immediate = false):
   else target.scrollIntoView();
 }
 
+/** Congela la página mientras hay una capa a pantalla completa encima. */
+export function lockScroll(locked: boolean): void {
+  document.documentElement.style.overflow = locked ? 'hidden' : '';
+  if (locked) lenis?.stop();
+  else lenis?.start();
+}
+
 export function useSmoothScroll(): void {
   useEffect(() => {
+    // La posición al navegar la decide la aplicación: al recargar se empieza arriba.
+    window.history.scrollRestoration = 'manual';
     if (prefersReducedMotion()) return;
     const instance = new Lenis({ lerp: 0.09 });
     lenis = instance;
