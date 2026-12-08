@@ -1,0 +1,157 @@
+[
+  {
+    "slug": "abono-viajes",
+    "title": "Abono Viajes",
+    "subtitle": "Arquitectura Fintech de Ahorro Programado",
+    "industry": "FINTECH / TRAVEL",
+    "tech": "Expo / Node.js / MongoDB",
+    "image": "/projects/abonoviajes-1.webp",
+    "display": {
+      "device": "phone",
+      "screen": [[0.4021, 0.1844], [0.5907, 0.1822], [0.5929, 0.7835], [0.4043, 0.7857]]
+    },
+    "summary": "Sincronización financiera para el sector turismo mediante ingeniería monorepo.",
+    "story": [
+      "DESAFÍO: La fragmentación financiera en el sector turismo impedía a los usuarios planificar ahorros consistentes para ocio sin comprometer su liquidez operativa o seguridad de datos.",
+      "SOLUCIÓN: Desplegamos un ecosistema monorepo de alto rendimiento utilizando Expo y Node.js. Implementamos una capa de seguridad Zero-Trust con protocolos JWT y una base de datos distribuida en MongoDB para garantizar la integridad de cada transacción.",
+      "IMPACTO: Logramos una plataforma con escalabilidad elástica capaz de soportar picos de demanda estacional del 300% sin degradación de latencia, blindando el capital de ahorro de miles de usuarios."
+    ],
+    "metrics": [
+      {
+        "value": "45%",
+        "label": "Crecimiento de Ventas"
+      },
+      {
+        "value": "100%",
+        "label": "Integridad de Datos"
+      },
+      {
+        "value": "Monorepo",
+        "label": "Arquitectura"
+      },
+      {
+        "value": "EAS",
+        "label": "Despliegue"
+      }
+    ],
+    "features": [
+      {
+        "title": "Expo & React Native Core",
+        "description": "Utilizamos TypeScript estricto para garantizar que la lógica de ahorro se mantenga íntegra entre el cliente y el servidor, eliminando errores en transacciones críticas.",
+        "items": [
+          "Lógica de Negocio Sincronizada",
+          "Interfaz Reactiva de Alta Gama",
+          "Seguridad Biométrica Integrada"
+        ]
+      },
+      {
+        "title": "Arquitectura de Microservicios Node.js",
+        "description": "El núcleo transaccional orquesta miles de operaciones simultáneas con latencia sub-segundo, permitiendo una gestión de abonos en tiempo real sin fricción.",
+        "items": [
+          "MongoDB Distributed Cluster",
+          "API RESTful Segura",
+          "Monitoreo de Salud 24/7"
+        ]
+      }
+    ],
+    "quote": "Convertimos el ahorro en una experiencia de ingeniería blindada para el viajero moderno."
+  },
+  {
+    "slug": "music-center-pro",
+    "title": "2001 Music Center Pro",
+    "subtitle": "E-Commerce de Alta Transaccionalidad",
+    "industry": "RETAIL / E-COMMERCE",
+    "tech": "TypeScript / Node.js / Vercel",
+    "image": "/projects/musiccenterpro-1.webp",
+    "display": { "device": "browser" },
+    "summary": "Escalabilidad omnicanal para el líder en instrumentos musicales en El Salvador.",
+    "story": [
+      "DESAFÍO: La gestión de un inventario masivo de instrumentos de alta gama requería una sincronización en tiempo real inapreciable para evitar quiebres de stock durante ventas críticas y eventos de alto tráfico.",
+      "SOLUCIÓN: Implementamos una arquitectura de microservicios con tipado estricto en TypeScript para garantizar la integridad de los datos logísticos. Optimizamos la entrega de contenido mediante Static Site Generation (SSG) y despliegue atómico en el Edge.",
+      "IMPACTO: Reducción del 70% en el tiempo de carga de página y eliminación total de discrepancias en inventario, resultando en un incremento directo del 35% en conversiones digitales."
+    ],
+    "metrics": [
+      {
+        "value": "+35%",
+        "label": "Conversión Web"
+      },
+      {
+        "value": "<30ms",
+        "label": "Latencia Edge"
+      },
+      {
+        "value": "100%",
+        "label": "Tipado Core"
+      },
+      {
+        "value": "99.9%",
+        "label": "Disponibilidad"
+      }
+    ],
+    "features": [
+      {
+        "title": "TypeScript Core Architecture",
+        "description": "Garantizamos la integridad de los datos en transacciones de alto valor mediante un sistema de tipos robusto que previene errores humanos en capas críticas del negocio.",
+        "items": [
+          "Type-safe Data Flow",
+          "Estructura Modular Escalable",
+          "Validación de Esquema en Tiempo Real"
+        ]
+      }
+    ],
+    "quote": "Sintonizamos la eficiencia operativa con la pasión artística a través de ingeniería de software de élite."
+  },
+  {
+    "slug": "inkspire-studio",
+    "title": "Inkspire Studio",
+    "subtitle": "Premium Personalization Lab",
+    "industry": "DESIGN / E-COMMERCE",
+    "tech": "Next.js / Supabase / Tailwind",
+    "image": "/projects/inkspire-studio-1.webp",
+    "display": { "device": "browser" },
+    "summary": "Estudio de personalización premium basado en El Salvador enfocado en estética \"Chapter-based\" y curaduría visual.",
+    "story": [
+      "Inkspire Studio es un estudio de personalización premium que trata las prendas como piezas de arte. Su propuesta se centra en la personalización total permitiendo a los usuarios subir sus propios diseños con validación de calidad.",
+      "Implementamos un enfoque visual minimalista utilizando Next.js para un rendimiento superior y Supabase para la gestión dinámica de activos y colecciones temáticas."
+    ],
+    "metrics": [
+      {
+        "value": "Next.js",
+        "label": "Frontend"
+      },
+      {
+        "value": "Supabase",
+        "label": "Storage"
+      },
+      {
+        "value": "98/100",
+        "label": "Perf"
+      },
+      {
+        "value": "Atomic",
+        "label": "Estilo"
+      }
+    ],
+    "features": [
+      {
+        "title": "Next.js & Visual Curaduría",
+        "description": "Enfoque visual extremadamente cuidado que trata las categorías como \"Capítulos\". Interfaz minimalista con efectos de opacidad y tipografía limpia para una experiencia de galería.",
+        "items": [
+          "Rutas dinámicas por colección",
+          "Optimización de imágenes Vercel",
+          "Estructura de capítulos estéticos"
+        ]
+      },
+      {
+        "title": "Supabase Data Engine",
+        "description": "Gestión íntegra de inventario y activos multimedia mediante Supabase. Las imágenes de productos se sirven desde buckets optimizados, permitiendo una carga asíncrona y fluida.",
+        "items": [
+          "Supabase Auth & Storage",
+          "Real-time Inventory Sync",
+          "Asset Bucket Management"
+        ]
+      }
+    ],
+    "quote": "Elevamos la moda personalizada a nivel de galería artística a través de la curaduría digital de Inkspire Studio."
+  }
+]

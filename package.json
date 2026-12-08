@@ -1,0 +1,26 @@
+{
+  "name": "fantasma-digital-v3",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api \"npm run dev -w client\" \"npm run dev -w server\"",
+    "dev:client": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "build:vercel": "npm run typecheck -w server && npm run build -w client && node tools/vercel-output.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

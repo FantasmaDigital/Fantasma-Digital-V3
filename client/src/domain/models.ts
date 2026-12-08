@@ -1,0 +1,82 @@
+/** Entidades del negocio. Esta capa no depende de React, Three.js ni del navegador. */
+
+export interface Metric {
+  value: string;
+  label: string;
+}
+
+export interface Service {
+  slug: string;
+  title: string;
+  summary: string;
+  tags: readonly string[];
+  headline: string;
+  description: string;
+  challenge: string;
+  solution: string;
+  results: readonly Metric[];
+  stack: readonly string[];
+}
+
+export interface ProjectFeature {
+  title: string;
+  description: string;
+  items: readonly string[];
+}
+
+/** Cómo se enseña un proyecto: en el teléfono o en el navegador de un portátil. */
+export interface ProjectDisplay {
+  device: 'phone' | 'browser';
+  /**
+   * Zona de la imagen que es la pantalla, como fracciones [x, y] de sus esquinas
+   * superior izquierda, superior derecha, inferior derecha e inferior izquierda.
+   */
+  screen?: readonly (readonly [number, number])[];
+}
+
+export interface Project {
+  slug: string;
+  title: string;
+  subtitle: string;
+  industry: string;
+  tech: string;
+  image: string;
+  display: ProjectDisplay;
+  summary: string;
+  story: readonly string[];
+  metrics: readonly Metric[];
+  features: readonly ProjectFeature[];
+  quote: string;
+}
+
+export interface Partner {
+  name: string;
+  logo: string;
+}
+
+/** Una de las capas del sistema que se recorre con el scroll en la portada. */
+export interface SystemLayer {
+  id: string;
+  title: string;
+  scene: string;
+  description: string;
+  /** Mensaje que muestra la etiqueta flotante sobre la capa. */
+  signal: string;
+  serviceSlugs: readonly string[];
+}
+
+export interface Principle {
+  title: string;
+  description: string;
+}
+
+export interface CompanyProfile {
+  name: string;
+  tagline: string;
+  pitch: string;
+  city: string;
+  whatsapp: string;
+  whatsappMessage: string;
+  url: string;
+  socials: readonly { label: string; href: string }[];
+}

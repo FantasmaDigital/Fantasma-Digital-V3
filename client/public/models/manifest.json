@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "interfaz": {
+      "file": "interfaz.glb",
+      "replaces": "content"
+    },
+    "inteligencia": {
+      "file": "inteligencia.glb",
+      "replaces": "content"
+    },
+    "datos": {
+      "file": "datos.glb",
+      "replaces": "content"
+    },
+    "infraestructura": {
+      "file": "infraestructura.glb",
+      "replaces": "content"
+    }
+  }
+}
