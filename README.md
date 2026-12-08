@@ -51,6 +51,7 @@ En `client/src/infrastructure/three/`:
 | `shots.ts` | encuadres de la portada y de cada caso |
 | `models.ts` | modelos 3D opcionales de las plataformas |
 | `landscape.ts` | paisaje (`paisaje.glb`, de `tools/build-landscape.mjs`), farolas, barcos y aves |
+| `product.ts` | plataforma de Zenith al final del viaje; el teléfono con chat es HTML (`ProductPhone.tsx`) |
 | `sky.ts`, `water.ts` | cielo y mar con reflejos |
 | `signal.ts` | la señal que recorre la torre |
 | `core.ts` | portal y túnel de la entrada al núcleo |

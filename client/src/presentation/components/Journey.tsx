@@ -1,9 +1,11 @@
 /** La portada inmersiva: mundo 3D fijo y secciones que mueven la cámara al hacer scroll. */
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { catalog } from '../../app/container';
 import { CORE_EXIT } from '../../application/scene';
 import { useImmersiveScene } from '../hooks/useImmersiveScene';
 import { sceneProjects } from './sceneContent';
+import { ProductPhone } from './ProductPhone';
 import { Loader, Rail } from './SceneChrome';
 
 /** 1 en `centre`, 0 a partir de `width` de distancia. */
@@ -14,12 +16,15 @@ export function Journey() {
   const company = catalog.company();
   const layers = catalog.layers();
   const projects = catalog.projects();
+  const product = catalog.product();
   const navigate = useNavigate();
+  const [demo, setDemo] = useState(0);
 
   const { root, canvas, status, active, goTo } = useImmersiveScene({
     options: () => ({
       layerLabels: catalog.layers().map((layer) => layer.title),
       projects: sceneProjects(),
+      product: true,
     }),
     onReady: (scene, container) => {
       const tags = [...container.querySelectorAll<HTMLElement>('.tag')];
@@ -145,6 +150,37 @@ export function Journey() {
             </div>
           </section>
         ))}
+
+        <section
+          className={`layer product${active === layers.length + 2 + projects.length ? ' is-current' : ''}`}
+          data-stage
+          aria-labelledby="titulo-producto"
+        >
+          <span id="zenith" className="stop__anchor" />
+          <div className="product__stage">
+            <div className="layer__panel">
+              <p className="eyebrow">Nuestro producto</p>
+              <h2 id="titulo-producto">{product.name}</h2>
+              <p className="layer__scene">{product.tagline}</p>
+              <div className="product__sectors" role="group" aria-label="Probar un ejemplo por rubro">
+                {product.demos.map((example, index) => (
+                  <button key={example.sector} type="button" aria-pressed={demo === index} onClick={() => setDemo(index)}>
+                    {example.sector}
+                  </button>
+                ))}
+              </div>
+              <ul className="product__highlights">
+                {product.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+              <a className="button button--solid" href={product.url} target="_blank" rel="noopener">
+                Conocer {product.name} ↗
+              </a>
+            </div>
+            <ProductPhone key={demo} product={product} demo={product.demos[demo]!} />
+          </div>
+        </section>
       </div>
 
       <Rail
@@ -153,6 +189,7 @@ export function Journey() {
           ...layers.map((layer) => layer.title),
           'El núcleo',
           ...projects.map((project) => project.title),
+          product.name,
         ]}
         active={active}
         onSelect={goTo}

@@ -10,6 +10,7 @@ export function createCatalog(content: ContentRepository) {
     company: () => content.company(),
     services: () => content.services(),
     projects: () => content.projects(),
+    product: () => content.product(),
     partners: () => content.partners(),
     layers: () => content.layers(),
     principles: () => content.principles(),

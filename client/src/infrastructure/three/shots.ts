@@ -14,17 +14,17 @@ export interface Shot {
  */
 export function journeyShots(aspect: number, projects: number): Shot[] {
   const portrait = aspect < 0.9;
-  const distance = portrait ? 33 : 20;
-  const shift = portrait ? 0 : -5.2;
-  const drop = portrait ? -6 : 0;
+  const distance = portrait ? 27 : 14.5;
+  const shift = portrait ? 0 : -4.5;
+  const drop = portrait ? -5 : 0;
 
   const overview: Shot = {
     position: new THREE.Vector3(0, portrait ? 40 : 31, portrait ? 112 : 72),
     target: new THREE.Vector3(0, portrait ? 17 : 17.5, 0),
   };
   const layers = LAYER_HEIGHTS.map((y, i): Shot => ({
-    position: new THREE.Vector3(shift * 0.3 + (portrait ? 0 : i % 2 ? 3 : -1), y + (i === 3 ? 8.5 : 6.4), distance),
-    target: new THREE.Vector3(shift, y + 1.6 + drop, 0),
+    position: new THREE.Vector3(shift * 0.3 + (portrait ? 0 : i % 2 ? 2.2 : -0.7), y + (i === 3 ? 7 : 5.2), distance),
+    target: new THREE.Vector3(shift, y + (portrait ? 1.6 : 1.1) + drop, 0),
   }));
   const islands = Array.from({ length: projects }, (_, i): Shot => {
     const { centre, out, right } = screenFrame(i);

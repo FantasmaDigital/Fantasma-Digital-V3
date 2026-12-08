@@ -80,6 +80,16 @@ export function sitePages(catalog: Catalog): PageSeo[] {
         sameAs: company.socials.map((social) => social.href),
       },
       { '@context': 'https://schema.org', '@type': 'WebSite', name, url: `${url}/`, inLanguage: 'es' },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: catalog.product().name,
+        description: catalog.product().tagline,
+        url: catalog.product().url,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        publisher: { '@id': organization, '@type': 'ProfessionalService', name },
+      },
     ],
   );
 

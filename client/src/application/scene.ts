@@ -11,7 +11,8 @@ export interface ScreenAnchor {
 
 export interface ImmersiveScene {
   /**
-   * Portada: 0 = vista general, 1..N = capas, N+1 = interior del núcleo, N+2.. = proyectos.
+   * Portada: 0 = vista general, 1..N = capas, N+1 = interior del núcleo, N+2.. = proyectos
+   * y, si lo hay, la última es el producto.
    * Con `focus`: la parada del caso de estudio. Admite valores intermedios.
    */
   setStage(stage: number): void;
@@ -43,6 +44,8 @@ export const CORE_EXIT = 0.45;
 export interface SceneOptions {
   /** Muestra el caso de un proyecto en lugar del viaje de la portada. */
   focus?: { project: number; stops: number };
+  /** Añade al final del viaje la plataforma del producto propio. */
+  product?: boolean;
   /** Proyectos que se muestran en las islas alrededor de la torre. */
   projects: readonly SceneProject[];
   reducedMotion: boolean;

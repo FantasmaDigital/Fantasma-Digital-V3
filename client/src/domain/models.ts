@@ -49,6 +49,27 @@ export interface Project {
   quote: string;
 }
 
+/** Un producto propio que se promociona en el recorrido. */
+export interface Product {
+  name: string;
+  tagline: string;
+  url: string;
+  highlights: readonly string[];
+  /** Conversaciones de ejemplo, una por rubro. */
+  demos: readonly ProductDemo[];
+}
+
+export interface ProductDemo {
+  sector: string;
+  exchanges: readonly {
+    /** Lo que escribe el cliente. */
+    ask: string;
+    reply: string;
+    /** Palabras que, escritas a mano, llevan a esta respuesta. */
+    keywords: readonly string[];
+  }[];
+}
+
 export interface Partner {
   name: string;
   logo: string;

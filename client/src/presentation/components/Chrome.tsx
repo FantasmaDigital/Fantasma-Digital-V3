@@ -7,6 +7,7 @@ import { lockScroll } from '../hooks/motion';
 const NAVIGATION = [
   { to: '/solutions', label: 'Soluciones' },
   { to: '/#proyectos', label: 'Proyectos' },
+  { to: '/#zenith', label: 'Zenith' },
   { to: '/philosophy', label: 'Filosofía' },
   { to: '/intake', label: 'Contacto' },
 ];
@@ -53,7 +54,7 @@ export function Header() {
       <nav id="menu" className={open ? 'header__nav is-open' : 'header__nav'} aria-label="Principal">
         {NAVIGATION.map((item) =>
           item.to.includes('#') ? (
-            <Link key={item.to} to={item.to} onClick={() => setOpenAt(null)}>
+            <Link key={item.to} to={item.to} className={item.to === '/#zenith' ? 'is-product' : undefined} onClick={() => setOpenAt(null)}>
               {item.label}
             </Link>
           ) : (
@@ -102,6 +103,11 @@ export function Footer() {
           © {new Date().getFullYear()} {company.name} · {company.city}
         </span>
         <ul>
+          <li>
+            <a href={catalog.product().url} target="_blank" rel="noopener">
+              {catalog.product().name}
+            </a>
+          </li>
           {company.socials.map((social) => (
             <li key={social.label}>
               <a href={social.href} target="_blank" rel="noreferrer">

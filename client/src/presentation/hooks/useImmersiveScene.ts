@@ -15,7 +15,7 @@ interface Handlers {
   onTap?: (scene: ImmersiveScene) => boolean;
 }
 
-const INTERACTIVE = 'a, button, input, textarea, select, label, nav';
+const INTERACTIVE = 'a, button, input, textarea, select, label, nav, [data-ui]';
 
 /** Scroll dentro de la sección en el que la cámara llega a su sitio. */
 const restingPoint = (section: HTMLElement) => {

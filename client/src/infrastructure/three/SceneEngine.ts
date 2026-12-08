@@ -12,6 +12,7 @@ import { loadLayerModels, loadModel } from './models';
 import { LAYER_HEIGHTS, SUN_DIRECTION } from './palette';
 import { caseShots, journeyShots } from './shots';
 import { createShowcase, screenFrame } from './showcase';
+import { createProduct, productShot } from './product';
 import { createSignal } from './signal';
 import { createSky } from './sky';
 import { createStations } from './stations';
@@ -20,7 +21,7 @@ import { createWater } from './water';
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const INTRO_SECONDS = 3.2;
 
-export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, projects, focus }) => {
+export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, projects, focus, product }) => {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   const mobile = window.matchMedia('(max-width: 760px)').matches;
   let pixelRatio = Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.6);
@@ -45,6 +46,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   const showcase = createShowcase(projects, focus?.project);
   const signal = createSignal();
   const core = createCore();
+  const showpiece = product && !focus ? createProduct() : undefined;
   const spire = tower.group.getObjectByName('spire')!;
   /** Etapa de la última capa: después vienen el núcleo y los proyectos. */
   const lastLayer = LAYER_HEIGHTS.length;
@@ -61,6 +63,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   const rim = new THREE.DirectionalLight(0x9aa8c4, 0.9);
   rim.position.set(60, 50, 40);
   scene.add(sky.mesh, water.mesh, landscape.group, tower.group, stations.group, showcase.group, signal.group);
+  if (showpiece) scene.add(showpiece.group);
   scene.add(core.portal, core.tunnel, ambient, sunlight, rim);
   // Los metales reflejan el mismo cielo que se ve.
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -79,7 +82,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   Object.assign(sunlight.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 20, far: 220 });
   sunlight.shadow.bias = -0.0005;
   sunlight.shadow.normalBias = 0.06;
-  for (const group of [tower.group, stations.group, showcase.group]) {
+  for (const group of [tower.group, stations.group, showcase.group, ...(showpiece ? [showpiece.group] : [])]) {
     group.traverse((object) => {
       const item = object as THREE.Mesh;
       if (!item.isMesh || !(item.material as THREE.MeshStandardMaterial).isMeshStandardMaterial) return;
@@ -110,8 +113,9 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
   composer.addPass(new OutputPass());
 
   let shots = buildShots(1);
+  let spotlight = productShot(1);
   // El viaje de la portada tiene una etapa más que encuadres: el interior del núcleo.
-  const lastStage = focus ? focus.stops - 1 : shots.length;
+  const lastStage = focus ? focus.stops - 1 : shots.length + (showpiece ? 1 : 0);
   let width = 1;
   let height = 1;
   let targetStage = 0;
@@ -145,6 +149,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     shots = buildShots(camera.aspect);
+    spotlight = productShot(camera.aspect);
   };
 
   /** Si el equipo no alcanza ~40 cuadros por segundo, baja la resolución. */
@@ -174,13 +179,17 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     stage += (targetStage - stage) * ease;
     yaw += (targetYaw - yaw) * ease;
     look.lerp(pointer, ease);
+    // Después del último proyecto viene el producto.
+    const travel = focus ? stage : Math.min(stage, shots.length);
+    const showing = showpiece ? smooth(THREE.MathUtils.clamp(stage - shots.length, 0, 1)) : 0;
+    if (showpiece) showpiece.group.visible = showing > 0.02;
 
     // La portada hace un alto entre la última capa y los proyectos: el túnel del núcleo.
-    const emerge = focus ? 0 : THREE.MathUtils.clamp(stage - lastLayer - 1, 0, 1);
+    const emerge = focus ? 0 : THREE.MathUtils.clamp(travel - lastLayer - 1, 0, 1);
     const surfaced = emerge >= CORE_EXIT;
-    const dive = focus || surfaced ? 0 : THREE.MathUtils.clamp(stage - lastLayer, 0, 1);
+    const dive = focus || surfaced ? 0 : THREE.MathUtils.clamp(travel - lastLayer, 0, 1);
     const exterior =
-      focus || stage <= lastLayer ? stage : stage >= lastLayer + 2 ? stage - 1 : surfaced ? lastLayer + 1 : lastLayer;
+      focus || travel <= lastLayer ? travel : travel >= lastLayer + 2 ? travel - 1 : surfaced ? lastLayer + 1 : lastLayer;
     const index = THREE.MathUtils.clamp(Math.floor(exterior), 0, shots.length - 2);
     const mix = smooth(THREE.MathUtils.clamp(exterior - index, 0, 1));
     const from = shots[index]!;
@@ -199,11 +208,17 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     position.addScaledVector(side, look.x * 1.4);
     position.y -= look.y * 0.9;
     // Salida del núcleo: la cámara emerge a ras del agua frente al primer proyecto.
-    if (surfaced && stage < lastLayer + 2) {
+    if (surfaced && travel < lastLayer + 2) {
       const rise = smooth((emerge - CORE_EXIT) / (1 - CORE_EXIT));
       position.addScaledVector(screenFrame(0).out, (1 - rise) * 16);
       position.y = THREE.MathUtils.lerp(0.9, position.y, rise);
       target.y = THREE.MathUtils.lerp(2, target.y, rise);
+    }
+    if (showing > 0) {
+      entry.copy(spotlight.position);
+      entry.addScaledVector(side, look.x * 0.5).y -= look.y * 0.3;
+      position.lerp(entry, showing);
+      target.lerp(spotlight.target, showing);
     }
     // Entrada al núcleo: primero sobre el portal y luego túnel abajo.
     const approach = smooth(THREE.MathUtils.clamp(dive / 0.42, 0, 1));
@@ -235,7 +250,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     if (retractable) retractable.visible = dive <= 0.08;
 
     // La noche cae al bajar por las capas; al salir del núcleo asoma otra vez el horizonte.
-    const night = focus ? 0.5 : surfaced ? 0.7 : THREE.MathUtils.clamp((stage - 0.4) / 3.4, 0, 1);
+    const night = focus ? 0.5 : surfaced ? 0.7 : THREE.MathUtils.clamp((travel - 0.4) / 3.4, 0, 1);
     sunlight.intensity = 3.4 - night * 2.7;
     ambient.intensity = 0.7 - night * 0.2;
     scene.environmentIntensity = 1.15 - night * 0.45;
@@ -251,6 +266,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
     stations.update(elapsed, motion);
     showcase.update(elapsed, motion);
     signal.update(elapsed, motion);
+    showpiece?.update(elapsed, showing);
     composer.render(delta);
 
     if (listener) {
@@ -259,7 +275,7 @@ export const createScene: CreateScene = (canvas, { reducedMotion, layerLabels, p
         const anchor = anchors[i]!;
         anchor.x = (projected.x * 0.5 + 0.5) * width;
         anchor.y = (0.5 - projected.y * 0.5) * height;
-        anchor.focus = focus || intro < 1 || inside ? 0 : Math.max(1 - Math.abs(stage - (i + 1)) * 2.5, 0);
+        anchor.focus = focus || intro < 1 || inside ? 0 : Math.max(1 - Math.abs(travel - (i + 1)) * 2.5, 0) * (1 - showing);
       });
       listener(anchors);
     }

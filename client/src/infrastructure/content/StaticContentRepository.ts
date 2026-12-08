@@ -1,5 +1,5 @@
 /** Contenido del sitio. Para editar textos: este archivo, services.json y projects.json. */
-import type { CompanyProfile, Partner, Principle, Project, SystemLayer } from '../../domain/models';
+import type { CompanyProfile, Partner, Principle, Product, Project, SystemLayer } from '../../domain/models';
 import type { ContentRepository } from '../../domain/ports';
 import projects from './projects.json';
 import services from './services.json';
@@ -18,6 +18,81 @@ const company: CompanyProfile = {
     { label: 'Instagram', href: 'https://www.instagram.com/fantasmadigitalsv/' },
     { label: 'Facebook', href: 'https://www.facebook.com/p/Fantasma-Digital-61550038745296/' },
     { label: 'TikTok', href: 'https://www.tiktok.com/@fantasmadigitalsv' },
+  ],
+};
+
+// Textos y conversaciones tomados de zenith.fantasmadigital.dev.
+const product: Product = {
+  name: 'Zenith',
+  tagline: 'El sistema de atención con IA para negocios que viven de WhatsApp.',
+  url: 'https://zenith.fantasmadigital.dev/',
+  highlights: [
+    'Responde, agenda y toma pedidos las 24 horas',
+    'Entiende notas de voz e imágenes',
+    'Un solo panel para todo tu equipo',
+    '7 días gratis después de la demo, sin tarjeta',
+  ],
+  demos: [
+    {
+      sector: 'Salón y spa',
+      exchanges: [
+        {
+          ask: 'Hola, ¿tienen espacio mañana para uñas?',
+          reply: '¡Hola! Mañana tengo 9:00 a. m. y 2:00 p. m. ¿Cuál te queda mejor?',
+          keywords: ['espacio', 'cita', 'agendar', 'mañana', 'uñas', 'horario', 'disponible'],
+        },
+        {
+          ask: 'A las 2 porfa',
+          reply: 'Listo ✅ Te agendé mañana a las 2:00 p. m. Te recuerdo un día antes.',
+          keywords: ['las', '2', '9:00', 'tarde', 'porfa', 'confirmo'],
+        },
+      ],
+    },
+    {
+      sector: 'Restaurante',
+      exchanges: [
+        {
+          ask: 'Quiero 2 pupusas revueltas y una horchata',
+          reply: 'Perfecto: 2 revueltas ($1.00 c/u) + horchata ($1.25). Total $3.25. ¿Para llevar o a domicilio?',
+          keywords: ['pupusa', 'horchata', 'quiero', 'pedido', 'menu', 'orden'],
+        },
+        {
+          ask: 'A domicilio',
+          reply: '¿Me compartes tu ubicación? Tu pedido ya pasó a cocina 🍽️',
+          keywords: ['domicilio', 'llevar', 'envio'],
+        },
+      ],
+    },
+    {
+      sector: 'Clínica',
+      exchanges: [
+        {
+          ask: 'Buenas, ¿cuánto cuesta la consulta general?',
+          reply: 'La consulta general cuesta $25. ¿Deseas agendar? Hay espacio el jueves a las 10:30 a. m.',
+          keywords: ['cuanto', 'cuesta', 'precio', 'consulta', 'valor'],
+        },
+        {
+          ask: 'Sí, a nombre de Carlos Pérez',
+          reply: 'Agendado, Carlos. Recuerda llegar 10 minutos antes 🩺',
+          keywords: ['nombre', 'agendar', 'agenda', 'cita', 'jueves'],
+        },
+      ],
+    },
+    {
+      sector: 'Tienda',
+      exchanges: [
+        {
+          ask: '¿Tienen estos tenis en talla 8? (foto)',
+          reply: 'Sí 🙌 Ese modelo en talla 8 está disponible a $45. ¿Te lo apartamos?',
+          keywords: ['tenis', 'talla', 'modelo', 'precio', 'cuanto', 'disponible'],
+        },
+        {
+          ask: 'Sí, ¿hacen envíos?',
+          reply: 'Enviamos a todo el país por $3.50. ¿Me das tu dirección?',
+          keywords: ['envio', 'domicilio', 'entrega'],
+        },
+      ],
+    },
   ],
 };
 
@@ -130,6 +205,7 @@ export class StaticContentRepository implements ContentRepository {
   services = () => services;
   // TypeScript lee el JSON como texto y listas sueltas; aquí se fija el formato del dominio.
   projects = () => projects as unknown as readonly Project[];
+  product = () => product;
   partners = () => partners;
   layers = () => layers;
   principles = () => principles;
