@@ -18,10 +18,18 @@ export function seoPages(): Plugin {
   const pages = sitePages(catalog);
   let config: ResolvedConfig;
 
+  // Códigos de verificación de Search Console y Bing Webmaster (se definen al desplegar).
+  const verification = [
+    process.env.VITE_GSC_VERIFICATION && `<meta name="google-site-verification" content="${escape(process.env.VITE_GSC_VERIFICATION)}" />`,
+    process.env.VITE_BING_VERIFICATION && `<meta name="msvalidate.01" content="${escape(process.env.VITE_BING_VERIFICATION)}" />`,
+  ];
+  const stamp = new Date().toISOString().slice(0, 10);
+
   const head = (page: PageSeo) =>
     [
       `<title>${escape(page.title)}</title>`,
       ...metaTags(page, catalog).map(({ attr, key, content }) => `<meta ${attr}="${key}" content="${escape(content)}" />`),
+      ...verification,
       page.noindex ? '' : `<link rel="canonical" href="${url}${page.path}" />`,
       `<script type="application/ld+json" id="datos-estructurados">${JSON.stringify(page.jsonLd).replace(/</g, '\\u003c')}</script>`,
     ]
@@ -55,7 +63,7 @@ export function seoPages(): Plugin {
       await write(
         'sitemap.xml',
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-          .map((page) => `  <url><loc>${url}${page.path}</loc></url>`)
+          .map((page) => `  <url><loc>${url}${page.path}</loc><lastmod>${stamp}</lastmod></url>`)
           .join('\n')}\n</urlset>\n`,
       );
       await write('redirects.json', JSON.stringify(LEGACY_ROUTES));

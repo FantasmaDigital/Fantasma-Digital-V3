@@ -50,9 +50,9 @@ export function sitePages(catalog: Catalog): PageSeo[] {
     })),
   });
 
-  const page = (path: string, title: string, description: string, jsonLd: object[] = []): PageSeo => ({
+  const page = (path: string, title: string, description: string, jsonLd: object[] = [], withBrand = true): PageSeo => ({
     path,
-    title: branded(title),
+    title: withBrand ? branded(title) : title,
     description: clip(description),
     jsonLd,
   });
@@ -96,7 +96,8 @@ export function sitePages(catalog: Catalog): PageSeo[] {
   const services = catalog.services().map((service) => {
     const path = `/solutions/${service.slug}`;
     const local = `${service.title} en El Salvador`;
-    return page(path, branded(local).length <= 65 ? local : service.title, service.summary, [
+    // "en El Salvador" es la palabra clave local: si con la marca no cabe, se omite la marca.
+    return page(path, local, service.summary, [
       {
         '@context': 'https://schema.org',
         '@type': 'Service',
@@ -107,7 +108,7 @@ export function sitePages(catalog: Catalog): PageSeo[] {
         areaServed: { '@type': 'Country', name: 'El Salvador' },
       },
       breadcrumbs(['Soluciones', '/solutions'], [service.title, path]),
-    ]);
+    ], branded(local).length <= 65);
   });
 
   const projects = catalog.projects().map((project) => {
